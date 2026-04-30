@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pen Database</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <div class="brand-row">
+          <h1>Pen Database</h1>
+          <span class="version-badge">Version 0.5</span>
+        </div>
+        <p>Track vintage fountain pens, ink, cleaning, condition, and notes.</p>
+      </div>
+      <div class="topbar__actions">
+        <button id="exportButton" class="button button--ghost">Export</button>
+        <label class="button button--ghost" for="importFile">Import</label>
+        <input id="importFile" type="file" accept="application/json" hidden>
+        <button id="newPenButton" class="button button--primary">Add pen</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="sidebar" aria-label="Collection filters">
+        <label class="field">
+          <span>Search</span>
+          <input id="searchInput" type="search" placeholder="Maker, model, nib, ink...">
+        </label>
+
+        <label class="field">
+          <span>Ink state</span>
+          <select id="inkFilter">
+            <option value="all">All pens</option>
+            <option value="Inked">Inked</option>
+            <option value="Empty">Empty</option>
+            <option value="Unknown">Unknown</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Cleaning</span>
+          <select id="cleaningFilter">
+            <option value="all">All cleaning states</option>
+            <option value="Cleaned">Cleaned</option>
+            <option value="Needs cleaning">Needs cleaning</option>
+            <option value="Unknown">Unknown</option>
+          </select>
+        </label>
+
+        <div class="stats" id="stats"></div>
+      </section>
+
+      <section class="content">
+        <div class="toolbar">
+          <h2 id="listTitle">Pens</h2>
+          <select id="sortSelect" aria-label="Sort pens">
+            <option value="updatedDesc">Recently updated</option>
+            <option value="makerAsc">Maker A-Z</option>
+            <option value="modelAsc">Model A-Z</option>
+            <option value="needsAttention">Needs attention</option>
+          </select>
+        </div>
+        <div id="penList" class="pen-list"></div>
+      </section>
+    </main>
+
+    <dialog id="penDialog" class="dialog">
+      <form id="penForm" method="dialog">
+        <div class="dialog__head">
+          <h2 id="dialogTitle">Add pen</h2>
+          <button class="icon-button" type="button" id="closeDialogButton" aria-label="Close">x</button>
+        </div>
+
+        <div class="lookup-panel">
+          <div>
+            <strong>Lookup help</strong>
+            <p>Enter a maker and model, then ask the app to look for public reference notes.</p>
+          </div>
+          <div class="lookup-panel__actions">
+            <button id="lookupButton" class="button button--ghost" type="button">Lookup</button>
+            <a id="searchLink" class="button button--ghost" href="https://www.google.com/search?q=vintage%20fountain%20pen" target="_blank" rel="noreferrer">Search web</a>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <label class="field">
+            <span>Maker</span>
+            <input id="makerInput" name="maker" autocomplete="off" required>
+          </label>
+          <label class="field">
+            <span>Model</span>
+            <input id="modelInput" name="model" autocomplete="off" required>
+          </label>
+          <label class="field">
+            <span>Approx. year</span>
+            <input id="yearInput" name="year" autocomplete="off" placeholder="1930s, 1952, unknown">
+          </label>
+          <label class="field">
+            <span>Nib</span>
+            <input id="nibInput" name="nib" autocomplete="off" placeholder="14k fine, broad stub...">
+          </label>
+          <label class="field">
+            <span>Filling system</span>
+            <input id="fillingInput" name="filling" autocomplete="off" placeholder="Lever, piston, button...">
+          </label>
+          <label class="field">
+            <span>Colour / material</span>
+            <input id="materialInput" name="material" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>Ink state</span>
+            <select id="inkStateInput" name="inkState">
+              <option>Inked</option>
+              <option>Empty</option>
+              <option>Unknown</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Current ink</span>
+            <input id="currentInkInput" name="currentInk" autocomplete="off" placeholder="Ink name">
+          </label>
+          <label class="field">
+            <span>Cleaning state</span>
+            <select id="cleaningStateInput" name="cleaningState">
+              <option>Cleaned</option>
+              <option>Needs cleaning</option>
+              <option>Unknown</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Last cleaned</span>
+            <input id="lastCleanedInput" name="lastCleaned" type="date">
+          </label>
+          <label class="field">
+            <span>Condition</span>
+            <select id="conditionInput" name="condition">
+              <option>Excellent</option>
+              <option>Good</option>
+              <option>Fair</option>
+              <option>Needs repair</option>
+              <option>Unknown</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Storage location</span>
+            <input id="locationInput" name="location" autocomplete="off" placeholder="Case, drawer, tray...">
+          </label>
+        </div>
+
+        <label class="field field--wide">
+          <span>Notes</span>
+          <textarea id="notesInput" name="notes" rows="5" placeholder="Purchase details, repair history, writing feel, provenance..."></textarea>
+        </label>
+
+        <div class="dialog__actions">
+          <button id="deletePenButton" class="button button--danger" type="button">Delete</button>
+          <div>
+            <button class="button button--ghost" type="button" id="cancelButton">Cancel</button>
+            <button class="button button--primary" type="submit">Save pen</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
