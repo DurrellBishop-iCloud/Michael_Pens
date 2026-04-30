@@ -2,7 +2,7 @@ const STORAGE_KEY = "pen-database-v1";
 
 const samplePens = [
   {
-    id: crypto.randomUUID(),
+    id: createId(),
     maker: "Parker",
     model: "Vacumatic",
     year: "1940s",
@@ -216,7 +216,7 @@ function renderStats() {
 }
 
 function openDialog(pen = null) {
-  editingId = pen?.id || null;
+  editingId = pen && pen.id ? pen.id : null;
   elements.dialogTitle.textContent = editingId ? "Edit pen" : "Add pen";
   elements.deletePenButton.hidden = !editingId;
 
@@ -260,7 +260,7 @@ function saveCurrentPen(event) {
     updatePen(editingId, { ...record, updatedAt: Date.now() });
   } else {
     pens.unshift({
-      id: crypto.randomUUID(),
+      id: createId(),
       ...record,
       updatedAt: Date.now()
     });
@@ -308,7 +308,7 @@ function importPens(event) {
       const imported = JSON.parse(reader.result);
       if (!Array.isArray(imported)) throw new Error("Expected an array");
       pens = imported.map((pen) => ({
-        id: pen.id || crypto.randomUUID(),
+        id: pen.id || createId(),
         updatedAt: pen.updatedAt || Date.now(),
         ...pen
       }));
@@ -387,8 +387,8 @@ async function lookupWikipedia(query) {
   if (!searchResponse.ok) return null;
 
   const searchData = await searchResponse.json();
-  const first = searchData?.query?.search?.[0];
-  if (!first?.title) return null;
+  const first = searchData && searchData.query && searchData.query.search ? searchData.query.search[0] : null;
+  if (!first || !first.title) return null;
 
   const summaryUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(first.title)}`;
   const summaryResponse = await fetch(summaryUrl);
@@ -396,7 +396,7 @@ async function lookupWikipedia(query) {
     return {
       title: first.title,
       extract: stripHtml(first.snippet),
-      url: `https://en.wikipedia.org/wiki/${encodeURIComponent(first.title.replaceAll(" ", "_"))}`
+      url: `https://en.wikipedia.org/wiki/${encodeURIComponent(first.title.replace(/ /g, "_"))}`
     };
   }
 
@@ -405,7 +405,9 @@ async function lookupWikipedia(query) {
     title: summary.title || first.title,
     description: summary.description || "",
     extract: summary.extract || stripHtml(first.snippet),
-    url: summary.content_urls?.desktop?.page || `https://en.wikipedia.org/wiki/${encodeURIComponent(first.title.replaceAll(" ", "_"))}`
+    url: summary.content_urls && summary.content_urls.desktop && summary.content_urls.desktop.page
+      ? summary.content_urls.desktop.page
+      : `https://en.wikipedia.org/wiki/${encodeURIComponent(first.title.replace(/ /g, "_"))}`
   };
 }
 
@@ -446,7 +448,7 @@ function setupSpeechInput() {
         return;
       }
 
-      if (activeSpeech?.field === field) {
+      if (activeSpeech && activeSpeech.field === field) {
         activeSpeech.recognition.stop();
         return;
       }
@@ -499,7 +501,7 @@ function startSpeechRecognition(SpeechRecognition, field, button) {
   recognition.addEventListener("end", () => {
     button.classList.remove("speech-button--active");
     button.textContent = "Dictate";
-    if (activeSpeech?.recognition === recognition) {
+    if (activeSpeech && activeSpeech.recognition === recognition) {
       activeSpeech = null;
     }
   });
@@ -507,7 +509,7 @@ function startSpeechRecognition(SpeechRecognition, field, button) {
   recognition.addEventListener("error", () => {
     button.classList.remove("speech-button--active");
     button.textContent = "Dictate";
-    if (activeSpeech?.recognition === recognition) {
+    if (activeSpeech && activeSpeech.recognition === recognition) {
       activeSpeech = null;
     }
   });
@@ -519,4 +521,12 @@ function appendSpeechText(originalValue, transcript, field) {
   if (!transcript) return originalValue;
   const separator = field instanceof HTMLTextAreaElement && originalValue.trim() ? "\n" : " ";
   return `${originalValue.trim()}${originalValue.trim() ? separator : ""}${transcript}`.trim();
+}
+
+function createId() {
+  if (window.crypto && typeof window.crypto.randomUUID === "function") {
+    return window.crypto.randomUUID();
+  }
+
+  return `pen-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
